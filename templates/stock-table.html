@@ -1,0 +1,227 @@
+<div class="view-panel">
+  <!-- highlight cards -->
+  <div class="dashboard-cards">
+    <div 
+      v-for="card in summaryCards" 
+      :key="card.label" 
+      class="stat-card"
+      :class="card.accent"
+    >
+      <div class="stat-icon">{{card.icon}}</div>
+      <div class="stat-meta">
+        <span class="stat-label">{{card.label}}</span>
+        <strong class="stat-value">{{card.value}}</strong>
+        <span class="stat-sub">{{card.sub}}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- filter panel -->
+  <div class="filter-card">
+    <div class="filter-card__header">
+      <div>
+        <h3>Filter & Sorotan Data</h3>
+        <p class="small">Temukan bahan ajar sesuai kebutuhanmu dengan cepat.</p>
+      </div>
+      <div class="filter-actions">
+        <button class="btn" @click="resetFilters">Reset</button>
+        <button class="btn primary" @click="showAddForm">Tambah Bahan Ajar</button>
+      </div>
+    </div>
+
+    <div class="filter-grid">
+      <div>
+        <label class="small">Cari kode / judul / UT-Daerah</label>
+        <div class="input-with-icon">
+          <span>🔍</span>
+          <input v-model.trim="filters.keyword" placeholder="ketik kata kunci...">
+        </div>
+      </div>
+
+      <div>
+        <label class="small">UT-Daerah</label>
+        <div class="select-modern">
+          <select v-model="filters.upbjj">
+            <option value="">Semua UT-Daerah</option>
+            <option v-for="u in upbjjList" :key="u" :value="u">{{u}}</option>
+          </select>
+          <span class="select-arrow">▾</span>
+        </div>
+      </div>
+
+      <div v-if="filters.upbjj">
+        <label class="small">Kategori Mata Kuliah</label>
+        <div class="select-modern">
+          <select v-model="filters.kategori">
+            <option value="">Semua Kategori</option>
+            <option v-for="k in kategoriListForUpbjj" :key="k" :value="k">{{k}}</option>
+          </select>
+          <span class="select-arrow">▾</span>
+        </div>
+      </div>
+
+      <div>
+        <label class="small">Status stok</label>
+        <div class="select-modern">
+          <select v-model="filters.stockFlag">
+            <option value="">Semua</option>
+            <option value="below">Stok &lt; Safety</option>
+            <option value="zero">Stok = 0</option>
+          </select>
+          <span class="select-arrow">▾</span>
+        </div>
+      </div>
+
+      <div>
+        <label class="small">Urutkan berdasarkan</label>
+        <div class="select-modern">
+          <select v-model="sortKey">
+            <option value="">Default</option>
+            <option value="judul">Judul</option>
+            <option value="qty">Jumlah Stok</option>
+            <option value="harga">Harga</option>
+          </select>
+          <span class="select-arrow">▾</span>
+        </div>
+      </div>
+    </div>
+
+    <div v-if="activeFilters.length" class="active-filters">
+      <span class="small">Filter aktif:</span>
+      <div class="pill-list">
+        <span 
+          v-for="chip in activeFilters" 
+          :key="chip.label" 
+          class="filter-pill"
+        >
+          {{chip.label}}
+          <button type="button" @click="clearFilter(chip.type)">×</button>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- table -->
+  <div class="table-wrapper card">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Kode / Nama Mata Kuliah</th>
+          <th>Kategori</th>
+          <th>UT-Daerah</th>
+          <th>Lokasi Rak</th>
+          <th>Harga</th>
+          <th>Stok</th>
+          <th>Safety</th>
+          <th>Status</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <transition-group tag="tbody" name="fade-list">
+        <tr v-for="s in displayed" :key="s.kode">
+          <td>
+            <strong>{{s.kode}}</strong>
+            <div class="small">{{s.judul}}</div>
+          </td>
+          <td>{{s.kategori}}</td>
+          <td>
+            <span class="tag">{{s.upbjj}}</span>
+          </td>
+          <td>{{s.lokasiRak}}</td>
+          <td>{{formatCurrency(s.harga)}}</td>
+          <td>{{formatQty(s.qty)}}</td>
+          <td>{{formatQty(s.safety)}}</td>
+          <td>
+            <span
+              class="status-hover"
+              @mouseenter="showNote($event, s.catatanHTML)" 
+              @mouseleave="hideNote"
+            >
+              <status-badge :qty="s.qty" :safety="s.safety"></status-badge>
+            </span>
+          </td>
+          <td class="table-actions">
+            <button class="btn" @click="editItem(s)">Edit</button>
+            <button class="btn danger" @click="confirmDelete(s)">Delete</button>
+          </td>
+        </tr>
+      </transition-group>
+    </table>
+
+    <div v-if="displayed.length===0" class="empty-state">
+      <div class="empty-emoji">📭</div>
+      <h4>Tidak ada data</h4>
+      <p class="small">Coba ubah filter atau tambahkan bahan ajar baru.</p>
+    </div>
+  </div>
+
+  <div v-if="tooltip.visible && tooltip.html" 
+       class="tooltip" 
+       :style="{left: tooltip.x + 'px', top: tooltip.y + 'px'}" 
+       v-html="tooltip.html"></div>
+
+  <!-- add / edit modal -->
+  <div v-if="formVisible" class="modal-backdrop" @click.self="cancelForm">
+    <div class="modal form-modal">
+      <div class="form-modal__header">
+        <div>
+          <p class="badge">{{editKode ? 'Perbarui' : 'Tambah'}} Bahan Ajar</p>
+          <h3 style="margin:6px 0 0">{{editKode ? 'Perbarui' : 'Tambah'}} data bahan ajar</h3>
+        </div>
+        <button class="btn" type="button" @click="cancelForm">Tutup</button>
+      </div>
+      <form @submit.prevent="saveForm" @keyup.enter="handleEnterKey" class="form-grid">
+        <label>
+          <span class="small">Kode Mata Kuliah</span>
+          <input class="input-compact" v-model="form.kode" placeholder="EKMA4111" required :disabled="!!editKode">
+        </label>
+        <label>
+          <span class="small">Judul Mata Kuliah</span>
+          <input class="input-compact" v-model="form.judul" placeholder="Nama bahan ajar" required>
+        </label>
+        <label>
+          <span class="small">Kategori</span>
+          <div class="select-modern">
+            <select v-model="form.kategori">
+              <option v-for="k in kategoriList" :key="k" :value="k">{{k}}</option>
+            </select>
+            <span class="select-arrow">▾</span>
+          </div>
+        </label>
+        <label>
+          <span class="small">UT-Daerah</span>
+          <div class="select-modern">
+            <select v-model="form.upbjj">
+              <option v-for="u in upbjjList" :key="u" :value="u">{{u}}</option>
+            </select>
+            <span class="select-arrow">▾</span>
+          </div>
+        </label>
+        <label>
+          <span class="small">Lokasi Rak</span>
+          <input class="input-compact" v-model="form.lokasiRak" placeholder="R1-A1">
+        </label>
+        <label>
+          <span class="small">Harga Satuan</span>
+          <input class="input-compact" type="number" v-model.number="form.harga" placeholder="0" min="0">
+        </label>
+        <label>
+          <span class="small">Jumlah Stok</span>
+          <input class="input-compact" type="number" v-model.number="form.qty" placeholder="0" min="0">
+        </label>
+        <label>
+          <span class="small">Safety Stock</span>
+          <input class="input-compact" type="number" v-model.number="form.safety" placeholder="0" min="0">
+        </label>
+        <label class="form-grid-full">
+          <span class="small">Catatan (boleh HTML ringan)</span>
+          <input class="input-compact" v-model="form.catatanHTML" placeholder="Catatan tambahan (opsional)">
+        </label>
+        <div class="form-modal__actions">
+          <button type="button" class="btn" @click="cancelForm">Batalkan</button>
+          <button class="btn primary" type="submit">{{editKode ? 'Perbarui' : 'Simpan'}} &amp; Tutup</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

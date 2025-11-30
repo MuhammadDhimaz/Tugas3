@@ -1,0 +1,14 @@
+{
+  "name": "tugas3-vue-ut",
+  "version": "1.0.0",
+  "description": "Vue Tugas 3",
+  "private": true,
+  "scripts": {
+    "start": "npm run serve",
+    "serve": "lite-server"
+  },
+  "devDependencies": {
+    "lite-server": "^2.6.1"
+  }
+}
+

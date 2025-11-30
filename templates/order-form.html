@@ -1,0 +1,44 @@
+<div>
+  <h2 style="margin-top:0">Formulir Pemesanan Paket Bahan Ajar</h2>
+  <div style="background:white;padding:20px;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,0.06)">
+    <div style="margin-bottom:16px">
+      <label class="small" style="display:block;margin-bottom:8px"><strong>Pilih Paket Bahan Ajar:</strong></label>
+      <select 
+        v-model="selected" 
+        style="width:100%;max-width:400px;padding:10px;border:1px solid #ccc;border-radius:4px;font-size:14px"
+      >
+        <option value="">-- Pilih Paket --</option>
+        <option v-for="p in paketList" :key="p.kode" :value="p.kode">
+          {{p.kode}} - {{p.nama}}
+        </option>
+      </select>
+    </div>
+    
+    <div v-if="selectedPaket" style="margin-top:20px;padding:16px;background:#f0f8ff;border-radius:6px;border:1px solid #b3d9ff">
+      <h3 style="margin-top:0;color:#0b5ed7">Detail Paket yang Dipilih</h3>
+      <div>
+        <div style="margin-bottom:8px">
+          <strong>Kode Paket:</strong> {{selectedPaket.kode}}
+        </div>
+        <div style="margin-bottom:8px">
+          <strong>Nama Paket:</strong> {{selectedPaket.nama}}
+        </div>
+        <div style="margin-bottom:8px">
+          <strong>Isi Paket:</strong>
+          <div style="margin-top:4px;padding-left:16px">
+            <span v-for="(kode, idx) in selectedPaket.isi" :key="kode" class="small">
+              {{kode}}<span v-if="idx < selectedPaket.isi.length - 1">, </span>
+            </span>
+          </div>
+        </div>
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid #b3d9ff">
+          <strong style="font-size:18px;color:#0b5ed7">Total Harga: {{formatCurrency(selectedPaket.harga)}}</strong>
+        </div>
+      </div>
+    </div>
+    
+    <div v-else style="margin-top:20px;padding:16px;background:#f5f5f5;border-radius:6px;text-align:center;color:#666">
+      <p>Silakan pilih paket untuk melihat detail</p>
+    </div>
+  </div>
+</div>

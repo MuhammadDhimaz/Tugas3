@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>Tugas 3 (Vue.js)</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <!-- Vue 2 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+</head>
+<body>
+  <div id="app">
+    <header>
+      <h1> Pemesanan Bahan Ajar (Tugas 3)</h1>
+      <nav>
+        <button @click="tab='stok'" :class="{active:tab==='stok'}">Stok Bahan Ajar</button>
+        <button @click="tab='tracking'" :class="{active:tab==='tracking'}">Tracking DO</button>
+      </nav>
+    </header>
+
+    <main>
+      <section v-show="tab==='stok'">
+        <ba-stock-table
+          :data.sync="data.stok"
+          :upbjj-list="data.upbjjList"
+          :kategori-list="data.kategoriList"
+        ></ba-stock-table>
+      </section>
+
+      <section v-show="tab==='tracking'">
+        <do-tracking
+          :tracking.sync="data.tracking"
+          :paket-list="data.paket"
+          :pengiriman-list="data.pengirimanList"
+          :upbjj-list="data.upbjjList"
+        ></do-tracking>
+      </section>
+
+    </main>
+
+    <app-modal ref="modal"></app-modal>
+  </div>
+
+  <!-- templates -->
+  <script type="text/template" id="tpl-stock">
+    <!-- content loaded from /templates/stock-table.html -->
+  </script>
+  <script type="text/template" id="tpl-tracking">
+    <!-- content loaded from /templates/do-tracking.html -->
+  </script>
+  <script type="text/template" id="tpl-order">
+    <!-- content loaded from /templates/order-form.html -->
+  </script>
+  <script type="text/template" id="tpl-status">
+    <!-- content loaded from /templates/status-badge.html -->
+  </script>
+  <script type="text/template" id="tpl-modal">
+    <!-- content loaded from /templates/app-modal.html -->
+  </script>
+
+  <!-- component factory functions -->
+  <script src="js/components/stock-table.js"></script>
+  <script src="js/components/do-tracking.js"></script>
+  <script src="js/components/order-form.js"></script>
+  <script src="js/components/status-badge.js"></script>
+  <script src="js/components/app-modal.js"></script>
+
+  <!-- services -->
+  <script src="js/services/api.js"></script>
+
+  <!-- app entry -->
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+<div v-if="visible" class="modal-backdrop">
+  <div class="modal">
+    <h3>{{title}}</h3>
+    <div v-html="body"></div>
+    <div style="margin-top:10px;text-align:right">
+      <button class="btn" @click="cancel">Batal</button>
+      <button class="btn danger" @click="confirm">Ya, hapus</button>
+    </div>
+  </div>
+</div>
